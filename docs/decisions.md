@@ -48,16 +48,34 @@ new entry and mark the old one `Superseded by <link>`; do not rewrite history.
 
 ### 纯本地离线运算，不设中继与在线服务
 
-- **Decision:** 软件全部核心计算、三维渲染与外部软件（Stellarium）联动均在用户本地 Windows 机器离线运行；不搭建官方后端代理、不请求任何远程算命 API。
-- **Why:** 保护用户推算隐私与本地研究稳定性，避免在线服务的可用性与合规风险。
-- **Alternatives:** 云端微服务架构（否决：增加维护成本并违背单机研究定位）；仅依赖在线 Web 端（否决：用户明确要求最终交付纯单机 Windows `.exe`）。
+- **Decision:** 软件全部核心计算、三维渲染与输出导出均在用户本地 Windows 机器离线运行；不搭建官方后端代理、不请求任何远程算命 API。
+- **Why:** 保护用户推算隐私与单机研究稳定性，避免在线服务的可用性与合规风险。
+- **Alternatives:** 云端微服务架构（否决：增加维护成本并违背单机研究定位）；仅依赖在线 Web 端（否决：维护者要求独立单机 `.exe`）。
 - **Do not reverse:** 不得引入把用户输入或计算结果发送到外部服务器的默认端点，不得添加商业代理或推广中继。
+- **Owner:** maintainer.
+- **Date:** 2026-12-08
+
+### 交付形态为单文件绿色便携 Windows `.exe`，配置随软件存于同级 `data/`
+
+- **Decision:** 正式发布产物采用 **PyInstaller 打包的单文件绿色便携版 `.exe`**（无需安装向导、无控制台黑框），用户配置（观测经纬度、主题、窗口尺寸）与历史记录默认存储在 `.exe` 所在目录同级的 `data/` 文件夹下。
+- **Why:** 方便用户直接放进桌面、U 盘或任意含中文与空格的目录双击使用，整包复制即可完成个人设置与数据备份迁移，不污染系统 `C:` 盘或注册表。
+- **Alternatives:** Inno Setup/NSIS 安装向导（否决：增加安装与卸载步骤）；强制写死系统 `%APPDATA%`（否决：不便 U 盘便携迁移）；目录文件夹版（否决：单文件更直观易分发，若后续因体积/冷启动超 3 秒需要切换目录版需维护者审批）。
+- **Do not reverse:** 不得未经审批把默认配置写入必须依赖管理员权限的系统目录，不得要求用户安装额外运行库才能启动主界面。
+- **Owner:** maintainer.
+- **Date:** 2026-12-08
+
+### 仅做《易经数理秘笈》与严谨天文推算，拒绝吉凶铁口直断与无关术数
+
+- **Decision:** 允许软件支持输入自定义经纬度、时间、数字或四柱八字，输出对应的天文黄赤道坐标、24 节气、太乙九宫落宫及 64 卦象数参考；坚决拒绝“吉凶福祸铁口直断、风水改运建议、大六壬/奇门遁甲/紫微斗数排盘”等扩展。
+- **Why:** 坚守“数理与古天文实证”定位，防止软件沦为杂烩占卜工具而丧失学术严谨性。
+- **Alternatives:** 仅做静态展示不允许任何个人时间输入（否决：难以服务日常研究）；开放集成各种传统术数（否决：严重偏离核心主题）。
+- **Do not reverse:** 不得向主流程加入脱离数理/天文推演依据的吉凶算命断语或非本书术数模块。
 - **Owner:** maintainer.
 - **Date:** 2026-12-08
 
 ### A feature that cannot be undone does not ship without a way back
 
-- **Decision:** A destructive or hard-to-reverse change (such as overwriting external Stellarium landscape files or migrating user settings) needs an export, a backup, or a documented rollback before it reaches users.
+- **Decision:** A destructive or hard-to-reverse change (such as overwriting external Stellarium landscape files or migrating user `data/` config) needs an export, a backup, or a documented rollback before it reaches users.
 - **Why:** Agents ship fast; a user cannot be asked to debug a migration that removed their data.
 - **Alternatives:** "Document it in the release notes" (rejected: that is not a way back).
 - **Do not reverse:** Do not remove the last way back in the same change that adds the new path.
@@ -68,29 +86,30 @@ new entry and mark the old one `Superseded by <link>`; do not rewrite history.
 
 ### The project's default never overrides a value the user set
 
-- **Decision:** A migration, a preset or a new version may fill an unset value. It never rewrites a value the user chose (including custom observation latitude or user-configured Stellarium files).
+- **Decision:** A migration, a preset or a new version may fill an unset value. It never rewrites a value the user chose (including custom observation latitude/longitude, chosen theme mode, or saved window geometry).
 - **Why:** Users cannot tell a default from their own setting after the fact, and a silent override is indistinguishable from data loss.
 - **Alternatives:** "Rewrite and tell them in the changelog" (rejected: it still overrides).
-- **Do not reverse:** Do not add a bulk rewrite of a setting without naming the users who set it themselves and what they lose.
+- **Do not reverse:** Do not add a bulk rewrite of `data/settings.json` without naming the users who set it themselves and leaving their keys intact.
 - **Owner:** maintainer.
 - **Date:** 2026-12-08
 
 ### A failed read means "unknown", never "empty"
 
-- **Decision:** When a file, a parse or an astronomical calculation fails, the value is unknown. Guards fail closed; displays say "unknown" or report the exact missing field; nothing is written over the unreadable source.
-- **Why:** "Empty" turns a broken input or config into a silent wrong result.
-- **Do not reverse:** Do not let a parser or guard silently fall back to `0` or `"empty"` when input is malformed.
+- **Decision:** When a file, a parse or an astronomical calculation fails, the value is unknown. Guards fail closed; displays say "unknown" or report the exact missing field and next step; nothing is written over the unreadable source.
+- **Why:** "Empty" turns a broken input or corrupted `data/settings.json` into a silent wrong result or config wipe.
+- **Alternatives:** Silently resetting unreadable JSON to defaults over the broken file (rejected: destroys user's recoverable file).
+- **Do not reverse:** Do not let a parser or guard silently fall back to `0` or `"empty"` when input is malformed, and backup broken config before writing if recovery is needed.
 - **Owner:** maintainer.
 - **Date:** 2026-12-08
 
 ## Compatibility
 
-### 现有 Web 原型的数理算法基准在原生重构完成前必须保持向后兼容
+### 交接期 Web 原型保持对照参考，不加纯网页花哨新功能
 
-- **Decision:** 当前 Web 原型（`index.html`、`pages/*.html`、`js/*.js`）中经核对通过的模 12/81/9 运算规则、64 卦序列、24 节气黄赤经解算及 `?gong=` 等 URL 联动约定在完整迁移至原生桌面端前持续维护；向原生端迁移时必须逐一对齐相同输入输出的数值结果。
-- **Why:** Web 原型已固化大量与梁致堂原著和 Stellarium 实测对齐的基准验证，是原生桌面端重构的唯一黄金对照。
-- **Alternatives:** 直接废弃 Web 代码重头摸索算法（否决：极易引入隐蔽数理回归）。
-- **Do not reverse:** 不得在无单元测试对照的情况下私自改动既定数学映射规律或删除原型对照规则。
+- **Decision:** 在原生 `.exe` 功能全量对齐前，仓库既有 Web 原型（`index.html`、`pages/*.html`、`js/*.js`）继续保留作为数理计算规律与 3D 拓扑的黄金对照实现；在此过渡期间仅修复严重影响数值对照的 Bug，不再往网页端新增纯前端新功能；待原生桌面端覆盖全部能力后再由维护者决定归档或移除网页端。
+- **Why:** 既保证迁移期间有随时可核对的计算与界面参照，又把有限开发力量全部集中在原生 `.exe` 重构上。
+- **Alternatives:** 立即删除所有 HTML/JS 文件（否决：丢失直观对照）；无限期双端同步开发所有新特性（否决：双倍维护成本）。
+- **Do not reverse:** 不得向 Web 原型追加纯前端独占新模块，也不得未获维护者指令直接删空 `index.html`/`pages/`/`js/`。
 - **Owner:** maintainer.
 - **Date:** 2026-12-08
 
@@ -98,7 +117,7 @@ new entry and mark the old one `Superseded by <link>`; do not rewrite history.
 
 ### No telemetry by default
 
-- **Decision:** 本软件不内置任何遥测、错误自动上传或行为埋点；除用户主动加载外部字体或访问本地软件端口（如 Stellarium RemoteControl）外，不主动对外发起网络连接。未来原生 `.exe` 版必须做到断网可 100% 正常使用（字体与渲染库全量本地打包）。
+- **Decision:** 本软件不内置任何遥测、错误自动上传或行为埋点；原生 `.exe` 必须做到彻底断网可 100% 正常使用（渲染控件与字体资源全部本地随包或使用系统本机衬线字体）。
 - **Why:** 满足单机研究与纯粹离线桌面软件的零隐私泄漏承诺。
 - **Do not reverse:** Do not add a network call that sends user data without updating this entry and every disclosure.
 - **Owner:** maintainer.
@@ -111,24 +130,25 @@ guide rules; they are the ones a contributor would otherwise "fix".
 
 ### Interaction
 
-- 3D 浑天仪观察界面保持低噪沉浸：侧边抽屉在切换视角后自动隐让，不常驻大块遮挡卡片；关键操作（如退出全屏、暂停自动公转、复位视角）始终一键可达。
-- 所有破坏性或覆写外部软件配置的操作必须有明确反馈，测试运行必须使用临时目录沙箱。
-- 跨页/跨模块联动（如从天球仪直达《周天360°》指定宫位）保证单向参数直达、状态清晰可见。
+- **左侧导航栏 + 右侧宽阔工作区布局**：原生桌面主窗口固定采用左侧紧凑功能导航栏 + 右侧宽阔主工作区；默认入口为“总览工作台（三栏联动：PyOpenGL 3D 浑天仪 + 太乙 81 宫阵图 + 快速推演）”，点击左侧导航可切换至各个独立功能全屏面板。
+- 3D 浑天仪观察界面保持低噪沉浸：辅助视角/图层面板不长期大块遮挡星宿与地盘，支持鼠标左键 360° 轨道旋转与滚轮缩放。
+- 关键参数与用户输入改动（观测经纬度、主题选择、窗口位置尺寸）即时或退出时安全保存至 `data/`，重启软件保持恢复。
 
 ### Visual
 
-- **宋代金石官板与深邃玄青苍穹美学**：3D 天球底色锁定深玄青夜空（`#071922`），操作面板采用宋版宣纸暖玉色系配赤金/古铜边框（`#b45309`）与朱砂红（赤道）、赤金/琥珀（黄道）、秘色天青（白道地平）三大坐标系标准配色。
-- **科研与古籍衬线排印**：所有界面与生成图件采用标准学术衬线体系（英文与数字用 `Times New Roman` / `Outfit`，汉字用 `宋体` / `Noto Serif SC`），克制使用字重，层级优先靠留白、边框与色彩对比区分，避免刺眼高饱和渐变或滥用大块阴影。
+- **宋代金石官板与深邃玄青苍穹美学（支持夜观/日读一键切换）**：默认保持宋代金石美学基调——3D 天球底色锁定深玄青夜空（`#071922`），面板采用暖玉宣纸色调配赤金/古铜边框（`#b45309`）及朱砂红（赤道）、赤金/琥珀（黄道）、秘色天青（白道地平）三大坐标系标准配色；同时在设置与顶栏提供**深色夜观模式 / 浅色日读模式**一键切换。
+- **科研与古籍衬线排印**：所有界面与图件采用标准学术衬线体系（英文与数字用 `Times New Roman` / `Consolas` 等规整字体，汉字用 `宋体` / `SimSun` / `Noto Serif SC`），层级优先靠留白、边框与色彩对比区分，避免刺眼高饱和渐变或滥用阴影。
 
 ### Copy
 
 - 使用客观、严谨、平实的中文工程与数理学术表述（附必要标准英文天文术语如 Zenith、Meridian）。
-- **严禁假大空词汇**：绝不在界面文案、文档或汇报中出现“颠覆”“突破局限”“宇宙真理”等夸大词汇；错误提示明确给出出错文件或输入及下一步处理方案。
+- **严禁假大空词汇**：绝不在界面文案、文档或汇报中出现“颠覆”“突破局限”“宇宙真理”等夸大词汇；错误提示必须明确写出失败点及下一步操作建议。
 
 ### Things we never do
 
-- **全仓严格禁用 emoji 字符**：界面文本、标题、按钮、日志与所有代码/文档中一律不使用任何 emoji。
-- 不在 3D 天球空间内悬浮大面积黑色或白色不透明广告牌遮挡星宿与地盘。
+- **全仓与界面严格禁用 emoji 字符**：界面文本、标题、按钮、日志与所有代码/文档中一律不使用任何 emoji。
+- **原生窗口与 3D 视图内严禁内嵌任何 Web 浏览器控件**（`QWebEngineView` 等），必须 100% 纯原生 `PySide6 + PyOpenGL` 渲染。
+- 不在 3D 天球空间内悬浮大面积不透明广告牌遮挡星宿与地盘。
 - 不未经验证就改动已校对的二十八宿距星与黄赤交角（`23.44°`）天文常数。
 
 ## Technical architecture
@@ -137,10 +157,10 @@ Record only the choices that constrain future work, not the whole design.
 
 ### 演进路线：从当前 Web 原型重构为 Python 3.12 与 PySide6 (Qt6) 原生 Windows `.exe` 桌面程序
 
-- **Decision:** 本项目的最终产品形态是独立的**纯原生 Windows 桌面应用程序（`.exe`）**，技术栈正式锁定为 **`Python 3.12 + PySide6 (Qt6) + PyOpenGL/Qt3D + PyInstaller`**（借助 `uv` 管理环境与构建打包）。现有 `index.html`、`pages/`、`js/` 构成当前可运行的 Web 原型参考实现；随着功能重构推进，所有数理核心、八字时空反演与 3D 浑天仪界面将迁移至原生 PySide6 桌面端并最终打包单机 `.exe`。
-- **Why:** 维护者需要真正脱离浏览器依赖、本地系统集成度高、体验统一的 Windows 单机软件；同时与项目已有的 `tools/*.py`、`bazi_warp.py`、`generate_taiyi_landscape.py` 以及 `tests/` 测试套件实现同一语言栈的无缝合一，大幅降低维护和打包成本。
-- **Alternatives:** 继续以网页作为最终交付形式（否决）；纯 Electron 壳（否决：维护者选择彻底原生重构）；C++/C# 完全重写（否决：无法直接复用现有 Python 数理与历法代码层）。
-- **Do not reverse:** 不得向仓库引入重型前端构建流（如 Webpack/Vite/React 全家桶），也不得在未经维护者重新拍板的情况下擅自改换 C++/C#/Electron 作为桌面宿主栈。
+- **Decision:** 本项目的最终产品形态是独立的**纯原生 Windows 桌面应用程序（`.exe`）**，技术栈正式锁定为 **`Python 3.12 + PySide6 (Qt6) + PyOpenGL + PyInstaller`**（使用 `uv` 管理虚拟环境与构建打包）。所有核心算法（模运算、节气天文解算、64 卦字典、八字推算）收敛为无 GUI 依赖的纯 Python 包，由纯原生 `PySide6` 桌面窗口与 `QOpenGLWidget` (`PyOpenGL`) 三维浑天仪直接调用，彻底脱离浏览器与 WebView。
+- **Why:** 维护者明确要求彻底脱离浏览器内核实现纯原生桌面程序；选用 `PySide6 + PyOpenGL + PyInstaller` 既可获得原生 Qt 控件与 OpenGL 硬件加速渲染能力，又能与现有的 Python 数理、历法与回归测试套件无缝统一。
+- **Alternatives:** 继续以网页作为最终交付形式（否决）；Electron/WebView2/QWebEngineView 套壳（否决：维护者坚决禁止桌面端内嵌 Web 引擎）；C++/C# 完全重写（否决：无法复用现有 Python 计算核心与测试链）。
+- **Do not reverse:** 不得在原生桌面应用中嵌入 `QWebEngineView`/WebView，不得引入重型前端打包工具，也不得在未经维护者批准的情况下擅自改换桌面框架栈。
 - **Owner:** maintainer.
 - **Date:** 2026-12-08
 

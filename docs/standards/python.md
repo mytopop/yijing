@@ -28,8 +28,11 @@ this page.
 
 ## Platform differences (Windows 11 vs CI Linux)
 
-- File paths: 必须使用 `os.path.join` 或 `pathlib.Path`，妥善处理含空格或中文字符的绝对路径（如 `E:\文档\我的文档\...`）.
-- Native packaging readiness: 在未来使用 PyInstaller 打成单文件 `.exe` 时，资源寻址不得硬编码相对工作目录，须兼容 `sys._MEIPASS` 与源码目录双路径回退.
+- File paths: 必须使用 `os.path.join` 或 `pathlib.Path`，妥善处理含空格或中文字符的绝对路径（如 `E:\文档\我的文档\...` 或便携 `.exe` 所在目录 `%TEMP%\测试 目录\`）.
+- Native packaging readiness (PyInstaller 单文件规范):
+  - 只读内置资源（图标、字体、静态数据）通过 `getattr(sys, "_MEIPASS", BASE_DIR)` 定位；
+  - 可写用户配置与历史记录一律写入便携目录：`Path(sys.executable).parent / "data"`（源码运行时为项目根 `data/`，测试时允许通过 `YIJING_DATA_DIR` 覆盖为临时目录）；
+  - 打包必须使用 `--noconsole`，代码内对标准输入输出流的操作须防御 `sys.stdout is None`（避免无控制台窗口模式下打印报错闪退）.
 - Time zones: 节气与干支计算不得隐式依赖运行宿主系统的本地时区；测试必须注入或固定时区（如 `Asia/Shanghai` 或 `UTC`）.
 
 ## Dependencies
