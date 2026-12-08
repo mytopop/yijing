@@ -1,8 +1,10 @@
 # OS generated files
 .DS_Store
 Thumbs.db
+desktop.ini
 *.tmp
 *.temp
+*.bak
 
 # Editor / IDE files
 .vscode/
@@ -14,16 +16,25 @@ Thumbs.db
 node_modules/
 npm-debug.log*
 
-# Python cache
+# Python cache & local env / packaging
 __pycache__/
 *.pyc
 *.pyo
+.venv/
+dist/
+build/
+*.spec
 
-# Temporary scratch scripts
+# Temporary scratch scripts & cache
 scratch/
+.cache/
 
 # Logs
 *.log
+
+# 本地非源码杂项与未跟踪原书 PDF 转写目录 (不推上远程仓库)
+杂项/
+2_易经数理秘笈-梁致堂_.pdf-9fb43a8e-329a-4ab8-8426-2f0b90c59d95/
 
 # WikiSkill 本地沉淀目录 (不追踪同步到远程仓库)
 raw/

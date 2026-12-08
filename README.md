@@ -112,13 +112,29 @@
 
 ---
 
-## 七、开源许可证 (License)
+## 七、产品演进与工程治理（Windows 原生桌面端 & EvoLoop）
+
+- **产品演进路线**：当前为可零构建运行的 Web 原型（11 个交互页）及 Python 算力/Stellarium 联动脚本（`bazi_warp.py`、`generate_taiyi_landscape.py`、`tools/`）；系统正逐步将核心算法与 3D 浑天逻辑重构迁移为独立纯本地运行的 **Windows 原生桌面程序（`.exe`）**。
+- **质量与自动化测试**：
+  ```bash
+  python tools/check_repo.py --lint
+  python tools/check_repo.py --full
+  ```
+- **模块索引与开发入口**：
+  - 核心子系统架构索引：[`docs/subsystems/README.md`](docs/subsystems/README.md)
+  - 产品定位与边界：[`docs/project-brief.md`](docs/project-brief.md) · [`docs/decisions.md`](docs/decisions.md)
+  - 编码规范与自动化工作流：[`AGENTS.md`](AGENTS.md) · [`LESSONS.md`](LESSONS.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)
+  - 安全漏洞私密反馈：[`SECURITY.md`](SECURITY.md)
+
+---
+
+## 八、开源许可证 (License)
 
 本项目采用 [MIT License](LICENSE) 开源协议。您可以自由地商用、修改、分发及复用本项目代码，但请保留原作者版权信息与致谢声明。
 
 ---
 
-## 八、致谢与经典文献
+## 九、致谢与经典文献
 
 - 理论奠基：梁致堂 先生 著《易经数理秘笈》
 - 典籍源流：《周易》、《太乙金镜式经》、《河图》、《洛书》
