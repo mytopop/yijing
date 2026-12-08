@@ -3,187 +3,1225 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>易经数理秘笈 - 十二方位三坐标系解构馆</title>
+    <title>华夏浑天立体天球仪 · 观天象与三大坐标系全景解剖</title>
     <!-- 引入 Google 字体 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;700;900&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700;900&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
     
     <!-- 引入 Three.js 核心库与 OrbitControls 轨道控制器 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
     
-    <!-- 全局精美 CSS 样式表 (带版本防缓存) -->
-    <link rel="stylesheet" href="../css/index.css?v=20260804_v37">
+    <style>
+        /* 根级彻底自包含重置：华夏正统玄青太虚苍穹与宋代金石官板体系 (典雅沉稳，朱青金玄和谐共生) */
+        :root {
+            --bg-canvas: #071922;
+            --panel-bg: rgba(248, 246, 240, 0.95);
+            --panel-border: rgba(180, 83, 9, 0.32);
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --gold-primary: #b45309;
+            --gold-border: rgba(180, 83, 9, 0.35);
+            --chihdao-red: #c2410c;
+            --huangdao-gold: #d97706;
+            --baidao-blue: #0284c7;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-canvas) !important;
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Serif SC", sans-serif;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-canvas);
+        }
+
+        /* 顶部 Header：专业独立天文台顶栏 */
+        .app-header {
+            height: 60px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--gold-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            z-index: 100;
+            flex-shrink: 0;
+            width: 100%;
+            box-shadow: 0 2px 14px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #b45309 0%, #d97706 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 900;
+            box-shadow: 0 2px 8px rgba(180, 83, 9, 0.25);
+        }
+
+        .brand-text h1 {
+            font-family: "Noto Serif SC", serif;
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            color: #0f172a;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .brand-text .subtitle {
+            font-size: 11px;
+            color: #64748b;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        /* 顶部中央：天象三大圈核心常数古典金石题签 (方正挺拔，金石双线框，杜绝圆角胶囊小样感) */
+        .header-center-constants {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            min-width: 0;
+            justify-content: center;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding: 0 8px;
+        }
+
+        @media (max-width: 1440px) {
+            .brand-text .subtitle {
+                display: none;
+            }
+            .header-center-constants {
+                gap: 5px;
+            }
+            .const-capsule {
+                padding: 3px 7px !important;
+                font-size: 10.5px !important;
+            }
+        }
+
+        .const-capsule {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 2px;
+            background: #fffdf9;
+            border: 1px solid rgba(180, 83, 9, 0.40);
+            outline: 1px solid rgba(180, 83, 9, 0.15);
+            outline-offset: -3px;
+            color: #1e293b;
+            white-space: nowrap;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .const-capsule:hover {
+            border-color: #b45309;
+            background: #fff;
+            transform: translateY(-1px);
+        }
+
+        .const-capsule .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 1px;
+        }
+
+        /* 顶部右侧：沉浸操作工具组 (古典官规方正铜板按键) */
+        .header-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .header-btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+            background: #fbfaf6;
+            border: 1px solid rgba(180, 83, 9, 0.35);
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-decoration: none;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+        .header-btn:hover {
+            background: #ffffff;
+            border-color: #b45309;
+            color: #0f172a;
+            transform: translateY(-1px);
+        }
+
+        .header-btn.highlight {
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid #b45309;
+            color: #92400e;
+        }
+
+        .header-btn.highlight.active {
+            background: #b45309;
+            color: #ffffff;
+            border-color: #78350f;
+            box-shadow: 0 2px 8px rgba(180, 83, 9, 0.3);
+        }
+
+        /* 沉浸式 3D 全景主视口 */
+        .celestial-3d-main {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            height: calc(100vh - 60px);
+            overflow: hidden;
+            background: var(--bg-canvas);
+        }
+
+        #three-canvas-coordinates12 {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #three-canvas-coordinates12 canvas {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+        }
+
+        /* 浮动面板公共唤出按钮 (古典金石题签) */
+        .hud-trigger-btn {
+            position: absolute;
+            top: 14px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(180, 83, 9, 0.40);
+            outline: 1px solid rgba(180, 83, 9, 0.15);
+            outline-offset: -3px;
+            color: #b45309;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 2px;
+            cursor: pointer;
+            z-index: 24;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s ease;
+        }
+
+        .hud-trigger-btn:hover {
+            background: #ffffff;
+            border-color: #b45309;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+        }
+
+        .hud-trigger-left { left: 16px; }
+        .hud-trigger-right { right: 16px; }
+
+        /* 左侧面板：视角选择、四象对焦与动力调控 */
+        .hud-left-panel {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 25;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+            max-height: calc(100vh - 88px);
+            overflow-y: auto;
+            scrollbar-width: none;
+            pointer-events: none;
+        }
+
+        .hud-left-panel.collapsed {
+            transform: translateX(-120%);
+            opacity: 0;
+        }
+
+        /* 右侧面板：图层显隐解剖矩阵 */
+        .hud-right-panel {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 25;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+            max-height: calc(100vh - 88px);
+            overflow-y: auto;
+            scrollbar-width: none;
+            pointer-events: none;
+        }
+
+        .hud-right-panel.collapsed {
+            transform: translateX(120%);
+            opacity: 0;
+        }
+
+        /* 原生全屏深度沉浸模式 (自适应拉伸撑满，告别挤压截断) */
+        :fullscreen .app-header {
+            display: none !important;
+        }
+        :fullscreen .celestial-3d-main {
+            height: 100vh !important;
+        }
+        :fullscreen .hud-left-panel {
+            top: 18px;
+            max-height: calc(100vh - 36px);
+        }
+        :fullscreen .hud-right-panel {
+            top: 18px;
+            max-height: calc(100vh - 36px);
+        }
+        :fullscreen .hud-floating-fullscreen-exit {
+            display: flex !important;
+        }
+
+        .hud-floating-fullscreen-exit {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 35;
+            background: rgba(252, 250, 245, 0.95);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(180, 83, 9, 0.45);
+            outline: 1px solid rgba(180, 83, 9, 0.15);
+            outline-offset: -3px;
+            color: #b45309;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 2px;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            display: none;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .hud-floating-fullscreen-exit:hover {
+            background: #ffffff;
+            color: #ef4444;
+            border-color: #ef4444;
+            transform: translateY(-1px);
+        }
+
+        .hud-card {
+            background: var(--panel-bg);
+            backdrop-filter: blur(18px);
+            border: 1px solid var(--panel-border);
+            outline: 1px solid rgba(180, 83, 9, 0.15);
+            outline-offset: -3px;
+            border-radius: 2px;
+            padding: 10px 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            pointer-events: auto;
+            width: 176px;
+        }
+
+        .hud-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 7px;
+            border-bottom: 1px solid rgba(180, 83, 9, 0.15);
+            padding-bottom: 4px;
+        }
+
+        .hud-card-title {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #78350f;
+            font-family: "Noto Serif SC", serif;
+        }
+
+        .hud-close-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 0 2px;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+
+        .hud-close-btn:hover { color: #ef4444; }
+
+        .hud-btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .hud-btn {
+            background: #fffdfa;
+            border: 1px solid rgba(180, 83, 9, 0.25);
+            color: #334155;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 5px 8px;
+            border-radius: 2px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .hud-btn:hover {
+            background: #ffffff;
+            border-color: #b45309;
+            color: #0f172a;
+            transform: translateX(2px);
+        }
+
+        .hud-btn.active {
+            background: rgba(180, 83, 9, 0.12);
+            border-color: #b45309;
+            color: #92400e;
+            font-weight: 700;
+        }
+
+        /* 四象微按钮组 (双列排布) */
+        .hud-btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+        }
+
+        .hud-btn-grid .hud-btn {
+            padding: 4px 6px;
+            font-size: 10.5px;
+            justify-content: center;
+        }
+
+        /* 右侧图层开关项 (金石规制方块滑块) */
+        .hud-toggle-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11.5px;
+            color: #334155;
+            padding: 3.5px 2px;
+            cursor: pointer;
+        }
+
+        .hud-toggle-item:hover { color: #0f172a; }
+
+        .hud-switch {
+            width: 26px;
+            height: 14px;
+            background: rgba(0, 0, 0, 0.16);
+            border-radius: 2px;
+            position: relative;
+            transition: background 0.2s ease;
+        }
+
+        .hud-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 10px;
+            height: 10px;
+            background: #ffffff;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            border-radius: 1px;
+            transition: transform 0.2s ease;
+        }
+
+        .hud-toggle-item.checked .hud-switch {
+            background: #0284c7;
+        }
+        .hud-toggle-item.checked .hud-switch::after {
+            transform: translateX(12px);
+        }
+
+        /* 底部极简交互指引 (宋代金石题签条) */
+        .hud-bottom-hint {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 252, 245, 0.92);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(180, 83, 9, 0.40);
+            outline: 1px solid rgba(180, 83, 9, 0.15);
+            outline-offset: -3px;
+            border-radius: 2px;
+            padding: 5px 18px;
+            color: #475569;
+            font-size: 11px;
+            font-weight: 600;
+            pointer-events: none;
+            z-index: 10;
+            letter-spacing: 0.6px;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        /* 针对半屏分屏 / 窄窗口 (< 900px) 的自适应调整 */
+        @media (max-width: 900px) {
+            .app-header {
+                padding: 0 10px;
+                height: 52px;
+            }
+            .brand-text h1 {
+                font-size: 14px;
+            }
+            .brand-text .subtitle {
+                display: none;
+            }
+            .header-center-constants {
+                display: none;
+            }
+            .celestial-3d-main {
+                height: calc(100vh - 52px);
+            }
+            .hud-inspector-card {
+                width: 94vw;
+                bottom: 10px;
+                padding: 10px 14px;
+            }
+            .hud-astronomy-dashboard {
+                max-width: 95vw;
+                left: 10px !important;
+                top: 50px !important;
+            }
+            .hud-bottom-timeline-panel {
+                width: 96vw !important;
+                padding: 8px 10px !important;
+            }
+            .timeline-shortcuts {
+                display: none !important;
+            }
+        }
+
+        /* 浑天实测天象与周天360°卦气解剖仪表板 (宋代金石官板双列规制) */
+        .hud-astronomy-dashboard {
+            position: absolute;
+            top: 14px;
+            left: 74px;
+            z-index: 23;
+            width: 480px;
+            background: rgba(253, 251, 247, 0.96);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(180, 83, 9, 0.40);
+            outline: 1px solid rgba(180, 83, 9, 0.15);
+            outline-offset: -3px;
+            border-radius: 2px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+        }
+
+        .hud-astronomy-dashboard.collapsed .astro-card-body {
+            display: none;
+        }
+
+        .hud-astronomy-dashboard.collapsed {
+            width: auto;
+        }
+
+        .astro-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            border-bottom: 1px solid rgba(180, 83, 9, 0.25);
+            background: rgba(245, 240, 230, 0.85);
+            cursor: pointer;
+        }
+
+        .astro-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .astro-badge {
+            background: #b45309;
+            color: #ffffff;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 1px;
+            letter-spacing: 0.5px;
+        }
+
+        .astro-title {
+            font-family: "Noto Serif SC", serif;
+            font-size: 13px;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 0.5px;
+        }
+
+        .astro-toggle-btn {
+            background: transparent;
+            border: 1px solid rgba(180, 83, 9, 0.35);
+            color: #b45309;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .astro-toggle-btn:hover {
+            background: #b45309;
+            color: #fff;
+        }
+
+        .astro-card-body {
+            padding: 10px 12px;
+            max-height: calc(100vh - 210px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+
+        .astro-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .astro-col {
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(180, 83, 9, 0.18);
+            border-radius: 2px;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .col-header {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            border-bottom: 1px dashed rgba(180, 83, 9, 0.25);
+            padding-bottom: 5px;
+        }
+
+        .col-tag {
+            font-size: 9.5px;
+            color: #64748b;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .col-title {
+            font-family: "Noto Serif SC", serif;
+            font-size: 12px;
+            font-weight: 800;
+            color: #b45309;
+        }
+
+        .astro-item-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .astro-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .astro-cell.full-width {
+            grid-column: span 2;
+        }
+
+        .cell-label {
+            font-size: 10px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .cell-val {
+            font-family: "Outfit", "Noto Serif SC", monospace;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .cell-val.highlight {
+            color: #0284c7;
+        }
+
+        .cell-val.gold {
+            color: #b45309;
+            font-size: 12.5px;
+        }
+
+        .hex-desc-box {
+            background: rgba(245, 158, 11, 0.08);
+            border-left: 2px solid #b45309;
+            padding: 4px 6px;
+            border-radius: 1px;
+        }
+
+        .hex-desc-text {
+            font-size: 10.5px;
+            line-height: 1.45;
+            color: #334155;
+            font-family: "Noto Serif SC", serif;
+        }
+
+        .astro-action-row {
+            margin-top: 4px;
+            padding-top: 6px;
+            border-top: 1px dashed rgba(180, 83, 9, 0.25);
+        }
+
+        .astro-link-btn {
+            display: block;
+            text-align: center;
+            background: #b45309;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 8px;
+            border-radius: 2px;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+            box-shadow: 0 1px 4px rgba(180, 83, 9, 0.25);
+        }
+        .astro-link-btn:hover {
+            background: #92400e;
+            transform: translateY(-1px);
+        }
+
+        /* 底部中央：二十四节气太阳日躔连续调谐滑轨面板 */
+        .hud-bottom-timeline-panel {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 720px;
+            max-width: 92vw;
+            background: rgba(253, 251, 247, 0.96);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(180, 83, 9, 0.40);
+            outline: 1px solid rgba(180, 83, 9, 0.15);
+            outline-offset: -3px;
+            border-radius: 2px;
+            padding: 10px 16px;
+            z-index: 22;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            user-select: none;
+        }
+
+        .timeline-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .timeline-title-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .timeline-label {
+            font-family: "Noto Serif SC", serif;
+            font-size: 12px;
+            font-weight: 800;
+            color: #b45309;
+            letter-spacing: 0.5px;
+        }
+
+        .timeline-sub {
+            font-size: 11px;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .timeline-shortcuts {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .shortcut-btn {
+            background: #fffdf9;
+            border: 1px solid rgba(180, 83, 9, 0.35);
+            color: #334155;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .shortcut-btn:hover {
+            border-color: #b45309;
+            color: #0f172a;
+            background: #ffffff;
+        }
+
+        .shortcut-btn.active {
+            background: #b45309;
+            color: #ffffff;
+            border-color: #78350f;
+        }
+
+        .shortcut-btn.play-btn {
+            background: rgba(2, 132, 199, 0.10);
+            border-color: #0284c7;
+            color: #0284c7;
+        }
+        .shortcut-btn.play-btn:hover {
+            background: #0284c7;
+            color: #ffffff;
+        }
+
+        .slider-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        #solar-term-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, #10b981 0%, #f59e0b 25%, #ef4444 50%, #3b82f6 75%, #10b981 100%);
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+            margin: 6px 0 2px 0;
+        }
+
+        #solar-term-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #b45309;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+            cursor: grab;
+            transition: transform 0.1s;
+        }
+
+        #solar-term-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #d97706;
+        }
+
+        .slider-term-ticks {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            padding: 0 2px;
+        }
+
+        .term-tick-label {
+            font-size: 9px;
+            color: #64748b;
+            font-weight: 600;
+            transform: scale(0.92);
+            cursor: pointer;
+            transition: color 0.15s;
+        }
+
+        .term-tick-label:hover, .term-tick-label.active {
+            color: #b45309;
+            font-weight: 800;
+        }
+    </style>
 </head>
 <body>
     <div class="app-container">
-        <!-- 统一 100% 结构固定 Header 顶栏 (10 大 Tab 完备导航) -->
+        <!-- 统一独立沉浸式 Header 顶栏 -->
         <header class="app-header">
             <div class="header-brand">
-                <div class="logo-icon"></div>
+                <div class="logo-icon">浑</div>
                 <div class="brand-text">
-                    <h1>易经数理秘笈 · 太乙九宫天象拓扑</h1>
-                    <span class="subtitle">根据梁致堂原著解构 · 十二方位三坐标系解构馆</span>
+                    <h1>华夏浑天立体天球仪 · 古天文三大坐标系全景解剖</h1>
+                    <span class="subtitle">北纬 36° 洛阳立极 · 天赤道 · 黄道 · 测站水准地平面 · 二十八星宿</span>
                 </div>
             </div>
-            
-                                    <nav class="header-nav-tabs">
-                <a href="../index.html" class="nav-tab "> 首页</a>
-                <a href="pipeline.html" class="nav-tab "> 流水线</a>
-                <a href="hexagrams.html" class="nav-tab "> 64卦拓扑</a>
-                <a href="laws.html" class="nav-tab "> 5大定律</a>
-                <a href="wuxing.html" class="nav-tab "> 五行三元</a>
-                <a href="jiugong_qi.html" class="nav-tab "> 九宫七输入</a>
-                <a href="zhoutian360.html" class="nav-tab "> 周天360°</a>
-                <a href="qishu939697.html" class="nav-tab "> 939697七数</a>
-                <a href="coordinates12.html" class="nav-tab active"> 12方位3坐标</a>
-                <a href="ju81.html" class="nav-tab "> 用矩81</a>
-                <a href="jiugong_tables.html" class="nav-tab "> 九宫纪气大表</a>
-            </nav>
+
+            <!-- 中央天象核心参数金石官板题签 (点击高亮并对焦) -->
+            <div class="header-center-constants">
+                <div class="const-capsule" id="cap-equator" title="点击聚焦天赤道圈 (0°四正/赤经经纬)">
+                    <span class="dot" style="background: #ef4444;"></span> 天赤道 (0°四正)
+                </div>
+                <div class="const-capsule" id="cap-ecliptic" title="点击聚焦黄道圈 (23.44°/二十四节气)">
+                    <span class="dot" style="background: #f59e0b;"></span> 黄道 (23.44°/节气)
+                </div>
+                <div class="const-capsule" id="cap-lunar" title="点击聚焦测站地平白道 (太乙九宫)">
+                    <span class="dot" style="background: #0284c7;"></span> 白道地平 (九宫)
+                </div>
+                <div class="const-capsule" id="cap-axis" title="点击聚焦正北天轴与紫微极星 (36°N)">
+                    <span class="dot" style="background: #7c3aed;"></span> 正北天轴 (36°N)
+                </div>
+                <div class="const-capsule" id="cap-tianmen" title="点击聚焦天门地户通衢 (乾亥-巽巳)">
+                    <span class="dot" style="background: #b45309;"></span> 天门地户 (乾亥-巽巳)
+                </div>
+            </div>
+
+            <!-- 右侧核心功能工具组 -->
+            <div class="header-tools">
+                <button id="btn-toggle-explode" class="header-btn highlight" title="空间爆炸拆解三大坐标圈，一目了然看清层次结构">
+                    ⛶ 动态解剖
+                </button>
+                <button id="btn-reset-cam-top" class="header-btn" title="复位为浑天等角全貌视角">
+                    复位
+                </button>
+                <button id="btn-fullscreen-toggle" class="header-btn" title="全屏沉浸观测模式">
+                    全屏
+                </button>
+                <a href="../index.html" class="header-btn" title="返回主站">
+                    主库
+                </a>
+            </div>
         </header>
 
-        <!-- 三栏并行主容器 -->
-        <main class="main-three-split-container">
-            <!-- 栏一：纯粹数理逻辑 3D 浑天天象坐标仪 (34%) -->
-            <section class="col-left-3d">
-                <div class="panel-header-bar">
-                    <div class="panel-title">
-                        <span></span> 3D 浑天天象坐标仪 (纯粹数理逻辑)
+        <!-- 沉浸式 3D 全景天球主视口 -->
+        <main class="celestial-3d-main">
+            <!-- 浮动折叠唤出按钮 (当面板折叠时显示) -->
+            <button class="hud-trigger-btn hud-trigger-left" id="btn-show-left-panel">☰ 视角</button>
+            <button class="hud-trigger-btn hud-trigger-right" id="btn-show-right-panel">⚙ 图层</button>
+            <button class="hud-floating-fullscreen-exit" id="btn-floating-fs-exit">✕ 退出全屏</button>
+
+            <!-- 左上方：浑天实测天象与周天360°卦气解剖仪表板 (宋代金石官板双列规制) -->
+            <div class="hud-astronomy-dashboard" id="hud-astronomy-dashboard">
+                <div class="astro-card-header" id="astro-header-click">
+                    <div class="astro-title-wrap">
+                        <span class="astro-badge">浑天实测</span>
+                        <span class="astro-title">天文天象与周天360°卦气解剖</span>
                     </div>
-                    <div class="orbit-legend">
-                        <span class="legend-item equator">● 赤道(0°)</span>
-                        <span class="legend-item ecliptic">● 黄道(+23.5°)</span>
-                        <span class="legend-item lunar">● 白道(-15°)</span>
+                    <button class="astro-toggle-btn" id="btn-toggle-astro-dashboard" title="折叠/展开仪表板">收起</button>
+                </div>
+                <div class="astro-card-body" id="astro-card-body">
+                    <div class="astro-columns">
+                        <!-- 左列：现代天文学精密实测 (Stellarium / NASA JPL 基准) -->
+                        <div class="astro-col modern-astro">
+                            <div class="col-header">
+                                <span class="col-tag">NASA JPL / 现代赤黄球面</span>
+                                <span class="col-title">天体物理测量值</span>
+                            </div>
+                            <div class="astro-item-grid">
+                                <div class="astro-cell">
+                                    <span class="cell-label">视太阳黄经 λ</span>
+                                    <span class="cell-val" id="val-solar-lon">0°00'00" (春分)</span>
+                                </div>
+                                <div class="astro-cell">
+                                    <span class="cell-label">视太阳赤经 α</span>
+                                    <span class="cell-val" id="val-solar-ra">0h 00m (0.00°)</span>
+                                </div>
+                                <div class="astro-cell">
+                                    <span class="cell-label">视太阳赤纬 δ</span>
+                                    <span class="cell-val" id="val-solar-dec">+0°00'00"</span>
+                                </div>
+                                <div class="astro-cell">
+                                    <span class="cell-label">北天极距 p (90°-δ)</span>
+                                    <span class="cell-val" id="val-solar-polardist">90°00' (二分正交)</span>
+                                </div>
+                                <div class="astro-cell">
+                                    <span class="cell-label">洛阳正午高度 h</span>
+                                    <span class="cell-val" id="val-solar-noonalt">54°00' (90°-36°+δ)</span>
+                                </div>
+                                <div class="astro-cell">
+                                    <span class="cell-label">当日昼夜时长</span>
+                                    <span class="cell-val" id="val-day-duration">昼 12h00m / 夜 12h00m</span>
+                                </div>
+                                <div class="astro-cell full-width">
+                                    <span class="cell-label">所躔二十八宿</span>
+                                    <span class="cell-val highlight" id="val-mansion-pos">壁宿入宿九度 · 娵訾之次</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右列：梁致堂《易经数理秘笈》原书周天360°气数 -->
+                        <div class="astro-col yijing-qishu">
+                            <div class="col-header">
+                                <span class="col-tag">《易经数理秘笈》</span>
+                                <span class="col-title">周天360°卦气数理</span>
+                            </div>
+                            <div class="astro-item-grid">
+                                <div class="astro-cell">
+                                    <span class="cell-label">节气气候候次</span>
+                                    <span class="cell-val" id="val-term-name">春分 · 仲春二月节</span>
+                                </div>
+                                <div class="astro-cell">
+                                    <span class="cell-label">当候主值卦</span>
+                                    <span class="cell-val gold" id="val-hexagram-name">䷡ 雷天大壮 (四阳生)</span>
+                                </div>
+                                <div class="astro-cell full-width">
+                                    <span class="cell-label">太乙九宫与周天象限</span>
+                                    <span class="cell-val" id="val-jiugong-quadrant">坎水初萌 · 一象限90°质变</span>
+                                </div>
+                                <div class="astro-cell">
+                                    <span class="cell-label">原书大表矩数</span>
+                                    <span class="cell-val" id="val-ju-num">1矩基数 (1~81)</span>
+                                </div>
+                                <div class="astro-cell">
+                                    <span class="cell-label">归九收敛数</span>
+                                    <span class="cell-val" id="val-gui9-num">9 (归九入坎)</span>
+                                </div>
+                                <div class="astro-cell full-width hex-desc-box">
+                                    <span class="cell-label">原书数理断义</span>
+                                    <div class="hex-desc-text" id="val-hex-desc">
+                                        天赤道四正卯位立极，雷在天上，阳气亨通，与酉位履卦对峙，大壮九宫明德。
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="astro-action-row">
+                                <a id="btn-goto-zhoutian360" href="../pages/zhoutian360.html?gong=1" class="astro-link-btn" title="携带当前宫位跳转至周天360°大表">
+                                    进入《周天360°》大表联动 ➔
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 左侧面板：视角预设、四象对焦与动力学 -->
+            <div class="hud-left-panel collapsed" id="hud-left-panel">
+                <div class="hud-card">
+                    <div class="hud-card-header">
+                        <span class="hud-card-title">观察视角</span>
+                        <button class="hud-close-btn" id="btn-close-left-panel" title="收起面板">✕</button>
+                    </div>
+                    <div class="hud-btn-group">
+                        <button class="hud-btn active" id="btn-view-default">浑天等角全貌</button>
+                        <button class="hud-btn" id="btn-view-horizon">测站水准平视</button>
+                        <button class="hud-btn" id="btn-view-top">紫微极轴俯瞰</button>
+                        <button class="hud-btn" id="btn-view-ecliptic">黄赤交角正视</button>
+                        <button class="hud-btn" id="btn-view-tianmen">天门地户轴向</button>
                     </div>
                 </div>
 
-                <div class="canvas-wrapper">
-                    <!-- 浮动控制覆盖层 -->
-                    <div class="canvas-overlay-controls">
-                        <button id="btn-toggle-equator" class="control-toggle-btn active" title="显示/隐藏赤道环 (0°)">
-                            <span class="dot red"></span> 赤道
-                        </button>
-                        <button id="btn-toggle-ecliptic" class="control-toggle-btn active" title="显示/隐藏黄道环 (23.5°)">
-                            <span class="dot green"></span> 黄道
-                        </button>
-                        <button id="btn-toggle-lunar" class="control-toggle-btn active" title="显示/隐藏白道环 (-15°)">
-                            <span class="dot blue"></span> 白道
-                        </button>
-                        <button id="btn-speed-control" class="control-icon-btn" title="点击调节小球移动速度 (0.5x / 1x / 2x / 4x)">
-                             速度: <span id="speed-val">1x</span>
-                        </button>
-                        <button id="btn-reset-view" class="control-icon-btn" title="复位视角与自适应视角">
-                             复位视角
-                        </button>
-                        <button id="btn-toggle-autorotate" class="control-toggle-btn active" title="开启/关闭视角自动旋转">
-                             旋转
-                        </button>
+                <div class="hud-card">
+                    <div class="hud-card-header">
+                        <span class="hud-card-title">四象天区对焦</span>
                     </div>
-
-                    <!-- Three.js 渲染画布 (正确匹配 ID) -->
-                    <div id="three-canvas-coordinates12" style="width:100%; height:100%;"></div>
-
-                    <!-- 动态状态标签 -->
-                    <div class="trajectory-badge">
-                        <div id="coord-badge-title" class="badge-title">12 地支三坐标系全景归属表</div>
-                        <div id="coord-badge-desc" class="badge-desc">点击表格行、3D 地支珠或 81 宫单元格，全页三栏实现双向同步联动</div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 栏二：太乙九宫八十一宫阵图 (全页 100% 绝对统一) (33%) -->
-            <section class="col-middle-taiyi">
-                <div class="glass-panel">
-                    <div class="card-title">
-                        <span></span> 太乙九宫八十一宫阵图 (原书精确排布)
-                    </div>
-                    <div class="law-desc-text">
-                        点击阵图中的 81 宫单元格，左侧 3D 地支节点与右侧表格行将同步高亮闪耀。
+                    <div class="hud-btn-grid">
+                        <button class="hud-btn" id="btn-focus-dragon" style="color: #0284c7;">东·苍龙</button>
+                        <button class="hud-btn" id="btn-focus-turtle" style="color: #4f46e5;">北·玄武</button>
+                        <button class="hud-btn" id="btn-focus-tiger" style="color: #475569;">西·白虎</button>
+                        <button class="hud-btn" id="btn-focus-bird" style="color: #dc2626;">南·朱雀</button>
                     </div>
                 </div>
 
-                <div id="taiyi-81-matrix" class="luoshu-taiyi-9x9-container"></div>
-            </section>
-
-            <!-- 栏三：12 方位 3 坐标系解构控制台 (三向联动) (33%) -->
-            <section class="col-right-controls" style="overflow-y: auto; max-height: calc(100vh - 120px);">
-                <div class="glass-panel">
-                    <div class="card-title">
-                        <span></span> 12 地支三坐标系分属选择器
+                <div class="hud-card">
+                    <div class="hud-card-header">
+                        <span class="hud-card-title">易经数理地盘</span>
                     </div>
-                    <div class="sanhe-btn-grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 4px;">
-                        <button class="sanhe-btn sys-filter-btn active" data-sys="all">全部12方位</button>
-                        <button class="sanhe-btn sys-filter-btn" data-sys="equator" style="color:#ff5252;">赤道(天)</button>
-                        <button class="sanhe-btn sys-filter-btn" data-sys="ecliptic" style="color:#40c057;">黄道(地)</button>
-                        <button class="sanhe-btn sys-filter-btn" data-sys="lunar" style="color:#4dabf7;">白道(万物)</button>
+                    <div class="hud-btn-group">
+                        <button class="hud-btn active" id="btn-ground-hex64" title="《易经数理秘笈》图二：六层嵌套六十四卦方阵与中心十二方位盘">六十四卦方阵 (十二方位)</button>
+                        <button class="hud-btn" id="btn-ground-luoshu81" title="《易经数理秘笈》图一：八十一数洛书天元大九宫归藏阵">八十一数洛书方阵</button>
+                        <button class="hud-btn" id="btn-ground-taiyi" title="正统太乙九宫八卦式盘">太乙九宫盘</button>
                     </div>
                 </div>
 
-                <!-- 12 地支 3 坐标系完整表 (可点击行) -->
-                <div class="glass-panel" style="margin-top: 6px;">
-                    <div class="card-title"><span></span> 12 地支 3 坐标系属性大表 (点击行实时联动)</div>
-                    <div class="sequence-table-container" style="max-height: 280px;">
-                        <table class="seq-table">
-                            <thead>
-                                <tr>
-                                    <th>地支</th>
-                                    <th>余数</th>
-                                    <th>三坐标归属</th>
-                                    <th>核心功能定位</th>
-                                </tr>
-                            </thead>
-                            <tbody id="coord-table-body">
-                                <tr class="interactive-row active-row" data-branch="0" data-sys="equator" data-rem="1">
-                                    <td style="color:#ff5252; font-weight:700;">子位</td><td>余 1</td><td>赤道 (天)</td><td>阳气萌动正北位</td>
-                                </tr>
-                                <tr class="interactive-row" data-branch="1" data-sys="ecliptic" data-rem="2">
-                                    <td style="color:#40c057; font-weight:700;">丑位</td><td>余 2</td><td>黄道 (地)</td><td>阴阳交替东北位</td>
-                                </tr>
-                                <tr class="interactive-row" data-branch="2" data-sys="lunar" data-rem="3">
-                                    <td style="color:#4dabf7; font-weight:700;">寅位</td><td>余 3</td><td>白道 (万物)</td><td>奇数演进始生位</td>
-                                </tr>
-                                <tr class="interactive-row" data-branch="3" data-sys="equator" data-rem="4">
-                                    <td style="color:#ff5252; font-weight:700;">卯位</td><td>余 4</td><td>赤道 (天)</td><td>日出东方正东位</td>
-                                </tr>
-                                <tr class="interactive-row" data-branch="4" data-sys="ecliptic" data-rem="5">
-                                    <td style="color:#40c057; font-weight:700;">辰位</td><td>余 5</td><td>黄道 (地)</td><td>草木长茂东南位</td>
-                                </tr>
-                                <tr class="interactive-row" data-branch="5" data-sys="lunar" data-rem="6">
-                                    <td style="color:#4dabf7; font-weight:700;">巳位</td><td>余 6</td><td>白道 (万物)</td><td>90° 质变地户位</td>
-                                </tr>
-                                <tr class="interactive-row" data-branch="6" data-sys="equator" data-rem="7">
-                                    <td style="color:#ff5252; font-weight:700;">午位</td><td>余 7</td><td>赤道 (天)</td><td>阳极阴生正南位</td>
-                                </tr>
-                                <tr class="interactive-row" data-branch="7" data-sys="ecliptic" data-rem="8">
-                                    <td style="color:#40c057; font-weight:700;">未位</td><td>余 8</td><td>黄道 (地)</td><td>万物成实西南位</td>
-                                </tr>
-                                <tr class="interactive-row" data-branch="8" data-sys="lunar" data-rem="9">
-                                    <td style="color:#4dabf7; font-weight:700;">申位</td><td>余 9</td><td>白道 (万物)</td><td>白道开局主轴位</td>
-                                </tr>
-                                <tr class="interactive-row" data-branch="9" data-sys="equator" data-rem="10">
-                                    <td style="color:#ff5252; font-weight:700;">酉位</td><td>余 10</td><td>赤道 (天)</td><td>日落西方正西位</td>
-                                </tr>
-                                <tr class="interactive-row" data-branch="10" data-sys="ecliptic" data-rem="11">
-                                    <td style="color:#40c057; font-weight:700;">戌位</td><td>余 11</td><td>黄道 (地)</td><td>万物归藏西北位</td>
-                                </tr>
-                                <tr class="interactive-row" data-branch="11" data-sys="lunar" data-rem="12">
-                                    <td style="color:#4dabf7; font-weight:700;">亥位</td><td>余 12</td><td>白道 (万物)</td><td>天门 324 受德之筐位</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                <div class="hud-card">
+                    <div class="hud-card-header">
+                        <span class="hud-card-title">动力学节律</span>
+                    </div>
+                    <div class="hud-btn-group">
+                        <button class="hud-btn" id="btn-toggle-spin">天球巡航: 暂停</button>
+                        <button class="hud-btn" id="btn-toggle-orbit">日月流转: 暂停</button>
+                        <button class="hud-btn" id="btn-speed-toggle">速度: 1.0x</button>
                     </div>
                 </div>
+            </div>
 
-                <!-- 选定地支属性解析卡片 -->
-                <div id="coord-detail-card" class="hexagram-detail-box" style="margin-top: 6px;">
-                    <!-- JS 动态填入 -->
+            <!-- 右侧面板：浑天解剖图层矩阵 (金石规制) -->
+            <div class="hud-right-panel collapsed" id="hud-right-panel">
+                <div class="hud-card" style="width: 184px;">
+                    <div class="hud-card-header">
+                        <span class="hud-card-title">图层解剖显隐</span>
+                        <button class="hud-close-btn" id="btn-close-right-panel" title="收起面板">✕</button>
+                    </div>
+                    <div class="hud-toggle-item" data-layer="celestialShell">
+                        <span>浑天晶球外壳 (Jade)</span>
+                        <div class="hud-switch"></div>
+                    </div>
+                    <div class="hud-toggle-item" data-layer="masterPlaques">
+                        <span>坐标系主名牌 (Plaques)</span>
+                        <div class="hud-switch"></div>
+                    </div>
+                    <div class="hud-toggle-item" data-layer="polarMeridians">
+                        <span>天极辐射经线 (入宿度)</span>
+                        <div class="hud-switch"></div>
+                    </div>
+                    <div class="hud-toggle-item checked" data-layer="meridian">
+                        <span>金黄子午圈 (正午中轴)</span>
+                        <div class="hud-switch"></div>
+                    </div>
+                    <div class="hud-toggle-item" data-layer="primeVertical">
+                        <span>青绿卯酉圈 (春分秋分)</span>
+                        <div class="hud-switch"></div>
+                    </div>
+                    <div class="hud-toggle-item" data-layer="zenithAxis">
+                        <span>天顶天底垂线 (Zenith)</span>
+                        <div class="hud-switch"></div>
+                    </div>
+                    <div class="hud-toggle-item checked" data-layer="lunar">
+                        <span>白道地平圈 (冰蓝)</span>
+                        <div class="hud-switch"></div>
+                    </div>
+                    <div class="hud-toggle-item checked" data-layer="horizonPlane">
+                        <span>易经数理地盘 (Horizon)</span>
+                        <div class="hud-switch"></div>
+                    </div>
+                    <div class="hud-toggle-item checked" data-layer="equator">
+                        <span>天赤道圈 (朱砂红)</span>
+                        <div class="hud-switch"></div>
+                    </div>
+                    <div class="hud-toggle-item checked" data-layer="ecliptic">
+                        <span>黄道圈 (赤金)</span>
+                        <div class="hud-switch"></div>
+                    </div>
+                    <div class="hud-toggle-item checked" data-layer="solarTermTicks">
+                        <span>黄道24节气刻度齿</span>
+                        <div class="hud-switch"></div>
+                    </div>
+                    <div class="hud-toggle-item" data-layer="hourCircles">
+                        <span>赤道24小时经圈刻度</span>
+                        <div class="hud-switch"></div>
+                    </div>
+                    <div class="hud-toggle-item" data-layer="axesCross">
+                        <span>三大坐标十字轴</span>
+                        <div class="hud-switch"></div>
+                    </div>
+                    <div class="hud-toggle-item" data-layer="corridor">
+                        <span>天门地户通衢</span>
+                        <div class="hud-switch"></div>
+                    </div>
+                    <div class="hud-toggle-item checked" data-layer="branches">
+                        <span>十二地支宝珠</span>
+                        <div class="hud-switch"></div>
+                    </div>
+                    <div class="hud-toggle-item checked" data-layer="labels">
+                        <span>地支与节气字标</span>
+                        <div class="hud-switch"></div>
+                    </div>
+                    <div class="hud-toggle-item checked" data-layer="dipper">
+                        <span>北斗七星 (紫微)</span>
+                        <div class="hud-switch"></div>
+                    </div>
+                    <div class="hud-toggle-item checked" data-layer="mansions">
+                        <span>二十八宿星象与群像</span>
+                        <div class="hud-switch"></div>
+                    </div>
+                    <div class="hud-toggle-item" data-layer="sphere">
+                        <span>天球经纬骨架</span>
+                        <div class="hud-switch"></div>
+                    </div>
                 </div>
-            </section>
-        </main>
+            </div>
+
+            <!-- Three.js 核心渲染视口 (100% 满屏) -->
+            <div id="three-canvas-coordinates12"></div>
+
+            <!-- 底部中央：精致金石 24 节气滑轨与时辰时间轴控制台 -->
+            <div class="hud-bottom-timeline-panel" id="hud-bottom-timeline">
+                <div class="timeline-header">
+                    <div class="timeline-title-wrap">
+                        <span class="timeline-label">二十四节气太阳日躔连续调谐滑轨</span>
+                        <span class="timeline-sub" id="timeline-current-status">当前日躔：春分 (黄经 0°00') · 太阳直射赤道 · 昼夜均平</span>
+                    </div>
+                    <div class="timeline-shortcuts">
+                        <button class="shortcut-btn active" data-term="0">春分 (0°)</button>
+                        <button class="shortcut-btn" data-term="6">夏至 (90°)</button>
+                        <button class="shortcut-btn" data-term="12">秋分 (180°)</button>
+                        <button class="shortcut-btn" data-term="18">冬至 (270°)</button>
+                        <button class="shortcut-btn play-btn" id="btn-toggle-slider-play">⏵ 自动公转</button>
+                    </div>
+                </div>
+                <div class="slider-container">
+                    <input type="range" id="solar-term-slider" min="0" max="23.99" step="0.05" value="0">
+                    <div class="slider-term-ticks" id="slider-term-ticks">
+                        <!-- 动态生成的 24 节气文字标签 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部极简交互提示 -->
+            <div class="hud-bottom-hint" id="hud-bottom-hint" style="bottom: 74px; opacity: 0.75; font-size: 10px;">
+                华夏浑天架构：天赤道平水立极 · 23.44° 黄赤交角 · 鼠标左键 360° 旋转 · 滚轮缩放 · 右键平移
+            </div>
+
+            </main>
     </div>
 
-    <!-- 12 方位 3 坐标系引擎 (带版本防缓存) -->
-    <script src="../js/coordinates12.js?v=20260911_v48"></script>
+    <!-- 12 方位 3 坐标系全息 3D 动力学引擎 (强制禁用旧缓存) -->
+    <script src="../js/coordinates12.js?v=20261202_v25"></script>
 </body>
 </html>

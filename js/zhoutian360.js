@@ -1405,6 +1405,16 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // 解析 URL 参数支持跨页直接定位九宫 (?gong=1~9)
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramGong = urlParams.get("gong");
+    if (paramGong && /^[1-9]$/.test(paramGong)) {
+        currentActivePalace = paramGong;
+        document.querySelectorAll(".zt-palace-tab").forEach(b => {
+            b.classList.toggle("active", b.dataset.palace === paramGong);
+        });
+    }
+
     // 初始化装配
     setupJuTierControls();
     setupSubTablesInteractions();
