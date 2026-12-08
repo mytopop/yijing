@@ -16,7 +16,6 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 import bazi_warp
-import generate_taiyi_landscape
 
 
 def mod12_branch_index(n: int) -> int:
@@ -172,6 +171,7 @@ class TestBaziAndSandboxIsolation(unittest.TestCase):
         except ImportError:
             self.skipTest("Pillow not installed in environment")
 
+        import generate_taiyi_landscape
         old_appdata = os.environ.get("APPDATA")
         with tempfile.TemporaryDirectory() as tmp:
             os.environ["APPDATA"] = tmp
