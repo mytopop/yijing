@@ -135,12 +135,12 @@ guide rules; they are the ones a contributor would otherwise "fix".
 
 Record only the choices that constrain future work, not the whole design.
 
-### 演进路线：从当前 Web 原型彻底重构为纯原生 Windows `.exe` 桌面程序
+### 演进路线：从当前 Web 原型重构为 Python 3.12 与 PySide6 (Qt6) 原生 Windows `.exe` 桌面程序
 
-- **Decision:** 本项目的最终产品形态是独立的**纯原生 Windows 桌面应用程序（`.exe`）**（非简单套壳浏览器的在线网站）。现有 `index.html`、`pages/`、`js/` 构成当前可运行的 Web 原型参考实现；随着功能重构推进，所有数理核心、八字时空反演、Stellarium 联动与 3D 浑天仪界面将全部重构为原生桌面端（由维护者在独立选型 Issue 中最终敲定 `Python + PySide6/Qt` 或 `C++/C#` 栈）。
-- **Why:** 维护者需要真正脱离浏览器依赖、本地系统集成度高、体验统一的 Windows 单机软件，且当前原生网页版存在大量跨页重复代码与待实现能力，适合以原生架构彻底重塑。
-- **Alternatives:** 继续以网页作为最终交付形式（否决）；仅做 Electron/WebView 套壳不重构架构（否决：维护者明确选择彻底重构原生桌面端）。
-- **Do not reverse:** 不得向仓库强行引入重型前端构建流（如 Webpack/Vite/React 全家桶）去长期绑定网页端架构；新增通用数理计算逻辑应保持与界面解耦，优先沉淀在可测、可迁移的纯函数或 Python 模块中。
+- **Decision:** 本项目的最终产品形态是独立的**纯原生 Windows 桌面应用程序（`.exe`）**，技术栈正式锁定为 **`Python 3.12 + PySide6 (Qt6) + PyOpenGL/Qt3D + PyInstaller`**（借助 `uv` 管理环境与构建打包）。现有 `index.html`、`pages/`、`js/` 构成当前可运行的 Web 原型参考实现；随着功能重构推进，所有数理核心、八字时空反演与 3D 浑天仪界面将迁移至原生 PySide6 桌面端并最终打包单机 `.exe`。
+- **Why:** 维护者需要真正脱离浏览器依赖、本地系统集成度高、体验统一的 Windows 单机软件；同时与项目已有的 `tools/*.py`、`bazi_warp.py`、`generate_taiyi_landscape.py` 以及 `tests/` 测试套件实现同一语言栈的无缝合一，大幅降低维护和打包成本。
+- **Alternatives:** 继续以网页作为最终交付形式（否决）；纯 Electron 壳（否决：维护者选择彻底原生重构）；C++/C# 完全重写（否决：无法直接复用现有 Python 数理与历法代码层）。
+- **Do not reverse:** 不得向仓库引入重型前端构建流（如 Webpack/Vite/React 全家桶），也不得在未经维护者重新拍板的情况下擅自改换 C++/C#/Electron 作为桌面宿主栈。
 - **Owner:** maintainer.
 - **Date:** 2026-12-08
 
@@ -150,6 +150,15 @@ Record only the choices that constrain future work, not the whole design.
 - **Why:** 保持 Git 仓库轻量、可快速克隆并可运行 CI，防止数百 MB 参考素材污染代码审查历史。
 - **Alternatives:** 将本地所有学习参考 PDF 与图片全部推上 GitHub（否决：仓库膨胀且含无关大文件）。
 - **Do not reverse:** 不得把 `杂项/` 或大型原书扫描件强制加入 Git 追踪。
+- **Owner:** maintainer.
+- **Date:** 2026-12-08
+
+### Stellarium 联动测试边界：只验生成产物，不要求启动实机进程
+
+- **Decision:** 针对 Stellarium 联动工具（`bazi_warp.py`、`generate_taiyi_landscape.py`）的日常开发与验收测试，只需在临时目录沙箱下验证生成的 `.ssc` 脚本格式、`landscape.ini` 参数和全景贴图文件是否完整正确，**不需要在测试时实际启动本地 Stellarium 桌面进程进行联调**。
+- **Why:** Stellarium 属于第三方独立重型天文软件，实机启动和远程端口依赖过多且难以自动化复现；其接口契约是纯文本脚本与标准贴图文件，沙箱验证文件输出即已足够可靠。
+- **Alternatives:** 每次回归测试都要求连接本机运行中的 Stellarium RemoteControl 端口（否决：维护者明确不需要）。
+- **Do not reverse:** 不得在 CI 或常规回归验收中将“未启动 Stellarium 进程”视为阻塞项或失败原因。
 - **Owner:** maintainer.
 - **Date:** 2026-12-08
 

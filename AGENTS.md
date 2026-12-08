@@ -73,7 +73,7 @@ Keep this section short and factual: the names and paths an agent must know
 that are not derivable from the tree. Everything longer belongs in a
 subsystem page.
 
-- Primary language and toolchain: 当前可运行原型为 HTML5 / Vanilla ES6 JS / Three.js r128；算法与天文联动工具链为 Python 3.12 (`uv`)；目标架构为纯原生 Windows 桌面程序（`.exe`，推荐 PySide6/Qt 或 C++/C# 重构迁移）
+- Primary language and toolchain: 目标桌面栈已锁定 `Python 3.12 (uv) + PySide6 (Qt6) + PyOpenGL/Qt3D + PyInstaller` 打包 `.exe`；当前可运行原型为 `HTML5 / Vanilla ES6 JS / Three.js r128` + 离线 Python 工具链
 - Supported platforms: Windows 11 (目标 `.exe` 交付平台与主实测环境)
 - User-facing surfaces: 当前为本地 Web UI（11 个交互页面，双击 `index.html` 或本地 HTTP 服务运行）；最终目标为独立纯原生 Windows 桌面 GUI (`.exe`) 与辅助 Python CLI（`tools/`、`bazi_warp.py`、`generate_taiyi_landscape.py`）
 - Repository layout entry points: `index.html`, `pages/`, `js/`, `css/`, `tools/`, `tests/`, `bazi_warp.py`, `generate_taiyi_landscape.py`, `docs/`

@@ -15,7 +15,7 @@ this page.
 
 - Check command: `python tools/check_repo.py --lint`（对 `js/*.js` 执行 `node --check` 语法与闭合检查）.
 - Pure JS discipline:
-  - 不引入 Webpack/Vite/Babel/React 等打包工程（参见 [`../decisions.md`](../decisions.md#演进路线从当前-web-原型彻底重构为纯原生-windows-exe-桌面程序)）.
+  - 不引入 Webpack/Vite/Babel/React 等打包工程（参见 [`../decisions.md`](../decisions.md#演进路线从当前-web-原型重构为-python-312-与-pyside6-qt6-原生-windows-exe-桌面程序)）.
   - 严格禁用 `eval`、`new Function` 或从字符串动态拼接执行脚本.
   - 严禁出现类似坐标数组误写圆括号 `(-0.2, 0.3)` 的逗号运算符隐患（会退化为标量并在三维向量运算中产生 `NaN`）.
 

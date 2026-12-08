@@ -36,8 +36,7 @@
 ## Verification
 
 - `python tools/check_repo.py --lint`：校验所有 `.py` 字节码编译、`js/*.js` 语法、Markdown 链接与禁止规则。
-- `python tools/check_repo.py --full`：运行 `tests/` 单元测试套件（含在临时目录沙箱下验证核心算法与工具模块）。
-- Live Stellarium 联调：仅在运行有 Stellarium RemoteControl 的本机 Windows 11 桌面手工或专项脚本验证；无 Stellarium 进程的环境下显式标记为 `not run`。
+- `python tools/check_repo.py --full`：运行 `tests/` 单元测试套件（含在临时目录沙箱下验证 `.ssc` 脚本、`landscape.ini` 与贴图生成，无需启动真实 Stellarium 进程）。
 
 ## Not covered
 

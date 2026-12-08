@@ -24,7 +24,7 @@ means an agent can run it today, not that it should be possible.
 
 | Platform | Version | GUI | TUI | CLI | Service/API | How the agent reaches it |
 | --- | --- | --- | --- | --- | --- | --- |
-| Windows | 11 | yes (Web/WebView2 浏览器原型；目标原生桌面 .exe) | no | yes (`Python 3.12` / `Node 24`) | local Stellarium HTTP API (可选离线联调) | 本机命令执行 (`pwsh`) + 本地 HTTP 静态服务 + 浏览器子代理 |
+| Windows | 11 | yes (Web/WebView2 浏览器原型；目标原生桌面 .exe) | no | yes (`Python 3.12` / `Node 24`) | no (仅校验本地生成的文件产物) | 本机命令执行 (`pwsh`) + 本地 HTTP 静态服务 + 浏览器子代理 |
 | Linux (CI) | Ubuntu 24.04 (GitHub Actions) | headless only | no | yes (`Python 3.12` / `Node 24`) | no | GitHub Actions runner (`ci.yml`) |
 
 A surface with no environment (macOS 桌面端或尚未落地的原生 `.exe` 安装包阶段) is a surface where a fix is "not verified", and the record says exactly that.
@@ -46,11 +46,7 @@ inherits that code's guards, so it can silently fail.
 
 ## Credentials and real accounts
 
-This project runs locally offline with no user accounts or cloud keys. Where external
-local apps (such as Stellarium's local HTTP RemoteControl plugin) are exercised:
-
-- Never print private host paths outside the repo or personal credentials into a log, a commit, an issue or a chat.
-- If Stellarium is not running on the test machine, mark live Stellarium sync checks as **not run** rather than mocking them as real passes.
+This project runs locally offline with no user accounts or cloud keys. Testing does not require launching a live Stellarium desktop process; verify the generated `.ssc` / `landscape.ini` / `.png` artifacts inside a sandboxed temporary directory instead. Never print private host paths outside the repo into a log, commit, issue or chat.
 
 ## Reproducing a report
 
@@ -100,7 +96,7 @@ Before calling a CI failure "the same on main":
 
 | Name | Platform | Purpose | Access | Reset |
 | --- | --- | --- | --- | --- |
-| `local-win11` | Windows 11 | 主开发机、浏览器 WebGL/3D 实测、Stellarium 实机联调与后续 `.exe` 打包 | 本机工作区（沙箱临时目录隔离） | 清理临时目录并确认测试端口关闭 |
+| `local-win11` | Windows 11 | 主开发机、浏览器 WebGL/3D 实测、Stellarium 产物沙箱校验与后续 `.exe` 打包 | 本机工作区（沙箱临时目录隔离） | 清理临时目录并确认测试端口关闭 |
 | `github-ubuntu` | Ubuntu 24.04 | PR 与 push 后的自动 Lint、单元测试与文档链接审计 | GitHub Actions | 每次任务独立无状态容器 |
 
 One full suite runs on `local-win11` at a time. Avoid running multiple parallel local servers on the same port (`8099`) across concurrent sessions.

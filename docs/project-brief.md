@@ -70,5 +70,4 @@ The maintainer's involvement:
 Questions the project has not settled. An agent does not answer one by
 choosing; it escalates.
 
-- 原生 Windows `.exe` 重构最终锁定 `Python 3.12 + PySide6 (Qt6) + PyInstaller` 还是 `C++/Qt` 或 `C#/.NET`？（需在启动大规模原生重写 Issue 前由维护者最终选定技术栈并写入 `decisions.md`。）
 - 现有 Web 端 11 个页面的八字/节气个人研判实用功能（如日常流年流日气数落盘输出）的具体展示字段与导出格式。

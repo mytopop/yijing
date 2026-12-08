@@ -10,7 +10,7 @@ this page.
 - Language version: `Python 3.12` (CI 使用 `3.12`, 本机推荐通过 `uv` 隔离虚拟环境管理).
 - Environment and dependency tool: `uv` (`uv venv` / `uv run` / `uv pip`), 避免污染全局环境.
 - Optional runtime libraries: `borax` (八字/农历干支推算，缺失时优雅报错并提示安装指令，不可静默返回假日期)、`Pillow` / `matplotlib` (图件与全景贴图生成).
-- Target desktop packaging (规划): `PySide6` / `PyInstaller`（当启动原生 `.exe` 迁移后补充精确锁文件）.
+- Target desktop stack (已拍板): `PySide6 (Qt6)` + `PyOpenGL/Qt3D` + `PyInstaller` 打包单机 Windows `.exe`.
 
 ## Format and static analysis
 
