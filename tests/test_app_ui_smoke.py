@@ -83,6 +83,37 @@ class TestDesktopUISmoke(unittest.TestCase):
             finally:
                 os.environ.pop("YIJING_DATA_DIR", None)
 
+    def test_pipeline_page_export_csv_and_md_buttons(self) -> None:
+        from unittest.mock import patch
+        from app.ui.main_window import YijingMainWindow
+
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ["YIJING_DATA_DIR"] = tmp
+            try:
+                win = YijingMainWindow()
+                win.switch_page(3)
+                page = win.pipeline_page
+                assert page is not None
+                page.num_spin.setValue(45)
+
+                csv_target = Path(tmp) / "export_45.csv"
+                md_target = Path(tmp) / "export_45.md"
+
+                with patch("app.ui.pages.QFileDialog.getSaveFileName", return_value=(str(csv_target), "")), \
+                     patch("app.ui.pages.QMessageBox.information"):
+                    page.btn_export_csv.click()
+                self.assertTrue(csv_target.exists())
+                self.assertIn("第12步,540", csv_target.read_text(encoding="utf-8-sig"))
+
+                with patch("app.ui.pages.QFileDialog.getSaveFileName", return_value=(str(md_target), "")), \
+                     patch("app.ui.pages.QMessageBox.information"):
+                    page.btn_export_md.click()
+                self.assertTrue(md_target.exists())
+                self.assertIn("泽地萃", md_target.read_text(encoding="utf-8"))
+                win.close()
+            finally:
+                os.environ.pop("YIJING_DATA_DIR", None)
+
 
 if __name__ == "__main__":
     unittest.main()

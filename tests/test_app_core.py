@@ -141,6 +141,32 @@ class TestBaziAndExportBridge(unittest.TestCase):
             with Image.open(png_path) as img:
                 self.assertEqual(img.size, (4096, 2048))
 
+    def test_export_12step_csv_and_markdown(self) -> None:
+        from app.core.math_engine import export_analysis_report
+
+        with tempfile.TemporaryDirectory(prefix="导出测试 沙箱_") as tmp:
+            out_dir = Path(tmp) / "中文 目录"
+            out_dir.mkdir(parents=True, exist_ok=True)
+
+            csv_path = export_analysis_report(7, out_dir / "step12_7.csv", fmt="csv")
+            self.assertTrue(csv_path.exists())
+            csv_text = csv_path.read_text(encoding="utf-8-sig")
+            lines = [ln for ln in csv_text.strip().splitlines() if ln.strip()]
+            self.assertEqual(lines[0], "步序,数值,模12余数,地支,三道系统,众和归九")
+            self.assertEqual(len(lines), 13)
+            self.assertIn("第1步,7,7,午,赤道(天),7", lines[1])
+            self.assertIn("第12步,84,12,亥,白道(万物),3", lines[12])
+
+            md_path = export_analysis_report(7, out_dir / "step12_7.md", fmt="md")
+            self.assertTrue(md_path.exists())
+            md_text = md_path.read_text(encoding="utf-8")
+            self.assertIn("# 易经数理秘笈 · 12 步数理推演报告（输入：7）", md_text)
+            self.assertIn("地水师", md_text)
+            self.assertIn("| 第 12 步 | 84 | 12 | 亥 | 白道(万物) | 3 |", md_text)
+
+            with self.assertRaises(ValueError):
+                export_analysis_report(7, out_dir / "bad.txt", fmt="txt")
+
 
 if __name__ == "__main__":
     unittest.main()

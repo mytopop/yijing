@@ -12,6 +12,10 @@ version, before the tag; [`docs/release.md`](docs/release.md) is the gate.
 
 - 持续完善高阶古天文星图互动细节与打包体积/冷启动性能优化。
 
+## v0.1.1 (2026-12-13)
+
+- 新增“12步数理推演”页面一键导出 UTF-8 CSV 表格（含 Excel 中文兼容 BOM）与完整 Markdown 推演报告功能，写入用户自选目录（Fixes #2）。
+
 ## v0.1.0 (2026-12-13)
 
 - 正式推出纯原生 Windows 绿色单文件桌面程序 `YijingMathematics.exe`（基于 Python 3.12 + PySide6-Essentials + PyOpenGL，无浏览器/WebView 内核、无控制台黑框、同级 `data/` 便携存储）。

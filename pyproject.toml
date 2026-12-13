@@ -1,6 +1,6 @@
 [project]
 name = "yijing-mathematics"
-version = "0.1.0"
+version = "0.1.1"
 description = "Yijing Mathematics native desktop application (PySide6 + PyOpenGL + PyInstaller)"
 requires-python = ">=3.12,<3.14"
 dependencies = [

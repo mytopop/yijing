@@ -46,6 +46,7 @@ from app.core.math_engine import (
     TAIYI_81_SUB_LABELS,
     ZHOUTIAN_360_PALACES,
     analyze_number,
+    export_analysis_report,
     get_palace_matrix_rows,
     mod12_branch_index,
 )
@@ -559,6 +560,16 @@ class NumberPipelinePage(QWidget):
             bar.addWidget(b)
 
         bar.addStretch(1)
+        self.btn_export_csv = QPushButton("导出 CSV")
+        self.btn_export_csv.setProperty("secondary", True)
+        self.btn_export_csv.clicked.connect(lambda: self._export_report("csv"))
+        bar.addWidget(self.btn_export_csv)
+
+        self.btn_export_md = QPushButton("导出 Markdown")
+        self.btn_export_md.setProperty("secondary", True)
+        self.btn_export_md.clicked.connect(lambda: self._export_report("md"))
+        bar.addWidget(self.btn_export_md)
+
         btn_save = QPushButton("写入本地记录")
         btn_save.setProperty("primary", True)
         btn_save.clicked.connect(self._save_history)
@@ -622,6 +633,28 @@ class NumberPipelinePage(QWidget):
         )
         self.history_updated.emit()
         QMessageBox.information(self, "记录已保存", f"已将数理推演 [{val} -> {res['branch']}位 / {res['system']}] 保存至便携 data/ 目录。")
+
+    def _export_report(self, fmt: str) -> None:
+        val = self.num_spin.value()
+        ext, label, filt = (
+            ("csv", "CSV 表格", "CSV 表格 (*.csv)")
+            if fmt == "csv"
+            else ("md", "Markdown 报告", "Markdown 报告 (*.md)")
+        )
+        default_file = str(get_data_dir() / f"yijing_12step_{val}.{ext}")
+        chosen, _ = QFileDialog.getSaveFileName(self, f"导出{label}", default_file, filt)
+        if not chosen:
+            return
+        try:
+            saved_path = export_analysis_report(val, chosen, fmt)
+        except Exception as exc:
+            QMessageBox.critical(
+                self,
+                "导出失败",
+                f"无法将{label}写入:\n{chosen}\n\n原因: {exc}\n请确认目标目录存在且具备写入权限。",
+            )
+            return
+        QMessageBox.information(self, "导出成功", f"已将 12 步数理推演{label}导出至:\n{saved_path}")
 
 
 class BaziExportPage(QWidget):

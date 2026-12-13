@@ -15,7 +15,7 @@
 | --- | --- | --- |
 | 应用入口与异常保护 | `--noconsole` 防空流、OpenGL 上下文属性设置、`crash.log` 捕获 | [`app/main.py`](../../app/main.py) |
 | 便携配置与沙箱路径 | `data/settings.json` 读写、不覆盖用户已设值、损坏备份 | [`app/core/config.py`](../../app/core/config.py) |
-| 离散数理核心 | 模 12 落宫、众和归九、太乙 81 宫矩阵、周天 360° 大表、12 步流水线 | [`app/core/math_engine.py`](../../app/core/math_engine.py) |
+| 离散数理核心 | 模 12 落宫、众和归九、太乙 81 宫矩阵、周天 360° 大表、12 步流水线及 CSV/Markdown 报告导出 | [`app/core/math_engine.py`](../../app/core/math_engine.py) |
 | 古天文求解与字典 | 黄赤交角 23.44° 求解、24 节气、28 宿、64 卦全典 | [`app/core/astronomy.py`](../../app/core/astronomy.py) |
 | 八字与导出桥接 | 四柱反查、`bazi_warp.ssc` 及 `taiyi_spherical.png` 指定目录导出 | [`app/core/bazi_bridge.py`](../../app/core/bazi_bridge.py) |
 | 主窗口与双主题 | 左侧导航栏、懒加载工作区、宋代金石日读 / 深玄青夜观切换 | [`app/ui/main_window.py`](../../app/ui/main_window.py) |

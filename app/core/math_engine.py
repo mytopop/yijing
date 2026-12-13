@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import csv
+import io
+from pathlib import Path
 from typing import Any
 
 EARTHLY_BRANCHES: list[dict[str, Any]] = [
@@ -229,3 +232,73 @@ def get_palace_matrix_rows(palace_num: int) -> list[dict[str, Any]]:
             }
         )
     return rows
+
+
+def format_analysis_csv(n: int) -> str:
+    """将任意正整数的 1~12 步跃迁明细格式化为标准 CSV 文本."""
+    res = analyze_number(n)
+    buf = io.StringIO(newline="")
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(["步序", "数值", "模12余数", "地支", "三道系统", "众和归九"])
+    for st in res["steps_12"]:
+        writer.writerow(
+            [
+                f"第{st['step']}步",
+                st["value"],
+                st["rem12"],
+                st["branch"],
+                st["system"],
+                st["digit_root"],
+            ]
+        )
+    return buf.getvalue()
+
+
+def format_analysis_markdown(n: int) -> str:
+    """将任意正整数的 12 步数理推演汇总与明细格式化为 Markdown 报告."""
+    from app.core.astronomy import HEXAGRAMS_64
+
+    res = analyze_number(n)
+    hx = HEXAGRAMS_64.get(res["hex_id"], {})
+    hex_label = f"第 {res['hex_id']} 卦 {hx.get('symbol', '')} {hx.get('fullName', '')}".strip()
+
+    lines = [
+        f"# 易经数理秘笈 · 12 步数理推演报告（输入：{res['input']}）",
+        "",
+        "## 一、基础数理归属",
+        "",
+        f"- **基准定位**: {res['branch']}位 (模 12 余 {res['rem12']}) · {res['system']}",
+        f"- **众和归九**: {res['digit_root']} ({res['palace_name']})",
+        f"- **太乙矩次**: 第 {res['ju_index']} 矩第 {res['in_ju_pos']} 位 {res['in_ju_label']}",
+        f"- **六十甲子规**: 第 {res['gui_60']}",
+        f"- **对应周易卦象**: {hex_label}",
+        f"- **12 步跳步形态**: {res['shape_name']}",
+        "",
+        "## 二、1~12 步跃迁明细",
+        "",
+        "| 步序 | 数值 k×n | 模 12 余数 | 地支 | 三道系统 | 众和归九 |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for st in res["steps_12"]:
+        lines.append(
+            f"| 第 {st['step']} 步 | {st['value']} | {st['rem12']} | {st['branch']} | {st['system']} | {st['digit_root']} |"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def export_analysis_report(n: int, target_path: Path | str, fmt: str) -> Path:
+    """将 12 步推演报告导出到用户指定文件路径 (fmt 支持 'csv' 或 'md')."""
+    fmt_norm = fmt.strip().lower()
+    if fmt_norm not in ("csv", "md"):
+        raise ValueError(f"不支持的导出格式 '{fmt}'，请选用 'csv' 或 'md'。")
+
+    dest = Path(target_path)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if fmt_norm == "csv":
+        content = format_analysis_csv(n)
+        dest.write_text(content, encoding="utf-8-sig")
+    else:
+        content = format_analysis_markdown(n)
+        dest.write_text(content, encoding="utf-8")
+    return dest
