@@ -57,6 +57,7 @@ ACTIVE_CONFIG_DOCS = [
     "docs/standards/python.md",
     "docs/standards/web-js.md",
     "docs/subsystems/README.md",
+    "docs/subsystems/desktop-app.md",
     "docs/subsystems/celestial-sphere.md",
     "docs/subsystems/taiyi-jiugong.md",
     "docs/subsystems/math-pipeline.md",
@@ -218,13 +219,16 @@ def check_no_emoji() -> list[str]:
         "index.html",
         "bazi_warp.py",
         "generate_taiyi_landscape.py",
+        "pyproject.toml",
     ]
-    for sub in ("pages", "js", "tools", "tests"):
+    for sub in ("app", "pages", "js", "tools", "tests"):
         sub_dir = os.path.join(ROOT, sub)
         if os.path.isdir(sub_dir):
-            for fn in sorted(os.listdir(sub_dir)):
-                if fn.endswith((".html", ".js", ".py")):
-                    targets.append(f"{sub}/{fn}")
+            for dirpath, _dirnames, filenames in os.walk(sub_dir):
+                for fn in sorted(filenames):
+                    if fn.endswith((".html", ".js", ".py")):
+                        rel = os.path.relpath(os.path.join(dirpath, fn), ROOT).replace("\\", "/")
+                        targets.append(rel)
 
     for rel in targets:
         full = os.path.join(ROOT, rel)
@@ -238,6 +242,27 @@ def check_no_emoji() -> list[str]:
     return errors
 
 
+def check_no_webview() -> list[str]:
+    errors = []
+    app_dir = os.path.join(ROOT, "app")
+    if not os.path.isdir(app_dir):
+        return errors
+    checked = 0
+    for dirpath, _dirnames, filenames in os.walk(app_dir):
+        for fn in sorted(filenames):
+            if fn.endswith(".py"):
+                full = os.path.join(dirpath, fn)
+                checked += 1
+                with open(full, "r", encoding="utf-8", errors="replace") as f:
+                    text = f.read()
+                for forbidden in ("QWebEngineView", "QtWebEngine", "WebEngineWidgets"):
+                    if forbidden in text:
+                        rel = os.path.relpath(full, ROOT).replace("\\", "/")
+                        errors.append(f"Forbidden WebView symbol '{forbidden}' in {rel}")
+    print(f"[lint] native-only audit checked {checked} app files")
+    return errors
+
+
 def run_lint() -> int:
     errors = []
     errors.extend(check_python_syntax())
@@ -245,6 +270,7 @@ def run_lint() -> int:
     errors.extend(check_placeholders_and_examples())
     errors.extend(check_markdown_links())
     errors.extend(check_no_emoji())
+    errors.extend(check_no_webview())
     if errors:
         print("\n[FAIL] Lint errors found:")
         for e in errors:
@@ -268,6 +294,9 @@ def run_tests() -> int:
 
 def run_build_check() -> int:
     required = [
+        "pyproject.toml",
+        "app/main.py",
+        "tools/build_exe.py",
         "index.html",
         "LICENSE",
         "bazi_warp.py",

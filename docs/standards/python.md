@@ -38,4 +38,14 @@ this page.
 ## Dependencies
 
 - 标准库能直接解决的功能（模运算、球面三角函数 `math`、JSON、正则、文件遍历）不得随意引入第三方重型依赖.
-- 新增任何必需第三方库时，必须在报错信息中清晰给出缺包提示，并在 `pyproject.toml` 或依赖声明（建立后）及本页注明用途.
+- 新增任何必需第三方库时，必须在报错信息中清晰给出缺包提示，并在 [`pyproject.toml`](../../pyproject.toml) 及本页注明用途：
+  - `PySide6-Essentials>=6.7,<6.10`：原生 Qt6 桌面窗口、表格与 `QOpenGLWidget` 容器（剔除 WebEngine，确保纯原生且兼容 Windows 运行库）.
+  - `PyOpenGL>=3.1.7`：3D 浑天仪天球坐标系 OpenGL 管线渲染（配合 `AA_UseDesktopOpenGL` 使用系统驱动上下文）.
+  - `borax>=3.5.0`：中国传统农历、干支与节气历算支持（八字反查核心依赖）.
+  - `Pillow>=10.0.0`：生成 `4096x2048` 太乙九宫全天球地景全景贴图.
+  - `pyinstaller>=6.10.0`（构建依赖）：执行 `python tools/build_exe.py` 打包绿色单文件 `dist/YijingMathematics.exe`.
+- 环境搭建参考（优先使用 `uv` 与 CERNET 镜像）：
+  ```bash
+  uv venv .venv --python 3.12
+  uv pip install --python .venv/Scripts/python.exe --index-url https://mirrors.cernet.edu.cn/pypi/web/simple "PySide6-Essentials>=6.7,<6.10" PyOpenGL borax Pillow pyinstaller
+  ```

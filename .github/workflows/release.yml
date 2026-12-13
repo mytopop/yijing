@@ -1,0 +1,66 @@
+name: Release Windows EXE
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-exe:
+    name: Build & Publish YijingMathematics.exe
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install desktop & packaging dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "PySide6-Essentials>=6.7,<6.10" PyOpenGL borax Pillow pyinstaller
+
+      - name: Run full lint and unit test suite
+        env:
+          PYTHONUTF8: "1"
+          QT_QPA_PLATFORM: "offscreen"
+        run: |
+          python tools/check_repo.py --full
+          python tools/check_repo.py --build-check
+
+      - name: Build single-file Windows EXE
+        run: python tools/build_exe.py
+
+      - name: Verify built artifact exists
+        shell: pwsh
+        run: |
+          $exe = Get-Item "dist\YijingMathematics.exe"
+          Write-Host "Built: $($exe.FullName) ($($exe.Length) bytes)"
+          if ($exe.Length -lt 10000000) { throw "Executable unexpectedly small!" }
+
+      - name: Publish GitHub Release with EXE asset
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/YijingMathematics.exe
+          generate_release_notes: false
+          body: |
+            Version: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+            Green run: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }} (attempt ${{ github.run_attempt }})
+            Platforms built: Windows 11 x64 (`windows-latest`, PyInstaller single-file `--noconsole`)
+            Assets: 1 (`YijingMathematics.exe`)
+            What was run: `python tools/check_repo.py --full`, `python tools/check_repo.py --build-check`, `python tools/build_exe.py`
+            What was not run: Interactive GPU rendering on GitHub hosted runner (verified locally on Windows 11)
+            Rollback: Publish a follow-up patch tag reverting offending commits rather than deleting the released tag.

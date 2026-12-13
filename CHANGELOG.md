@@ -10,5 +10,11 @@ version, before the tag; [`docs/release.md`](docs/release.md) is the gate.
 
 ## Unreleased
 
-- 完成 3D 浑天立体天球仪古天文四大圈（子午圈、卯酉圈、天顶天底垂线）与 24 节气实时天象/卦气双轨解算。
-- 纳入 `bazi_warp.py`、`generate_taiyi_landscape.py` 与自动化回归测试/CI 基线，启动向纯原生 Windows `.exe` 桌面程序重构准备。
+- 持续完善高阶古天文星图互动细节与打包体积/冷启动性能优化。
+
+## v0.1.0 (2026-12-13)
+
+- 正式推出纯原生 Windows 绿色单文件桌面程序 `YijingMathematics.exe`（基于 Python 3.12 + PySide6-Essentials + PyOpenGL，无浏览器/WebView 内核、无控制台黑框、同级 `data/` 便携存储）。
+- 上线左侧紧凑导航 + 右侧五大原生工作区：总览工作台（三栏联动）、三维浑天仪全景观测、太乙 81 宫阵图（1~10 矩跃迁）与周天 360 度气数大表、任意正整数 12 步数理推演星图流水线、四柱八字反查与 Stellarium 脚本/地景指定目录导出。
+- 支持宋代金石暖玉（日读）与深玄青（夜观）双主题一键切换、自定义观测经纬度持久化，以及损坏配置文件自动备份与防静默覆盖保护。
+- 保留既有 Web 静态原型作为数理与天球计算黄金对照，并纳入 `bazi_warp.py` 与 `generate_taiyi_landscape.py` 沙箱化测试及双平台 CI 门禁。

@@ -3,9 +3,10 @@ import os
 import math
 from PIL import Image, ImageDraw, ImageFont
 
-def build_taiyi_landscape():
-    appdata = os.environ.get('APPDATA', '')
-    target_dir = os.path.join(appdata, 'Stellarium', 'landscapes', 'taiyi_jiugong')
+def build_taiyi_landscape(target_dir=None):
+    if target_dir is None:
+        appdata = os.environ.get('APPDATA', '')
+        target_dir = os.path.join(appdata, 'Stellarium', 'landscapes', 'taiyi_jiugong')
     os.makedirs(target_dir, exist_ok=True)
     
     # 1. 写入 landscape.ini
@@ -37,15 +38,20 @@ timezone = Asia/Shanghai
     img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
-    # 载入系统字体
+    # 载入系统字体（带通用回退，兼容无中文字体环境）
     font_path = r"C:\Windows\Fonts\msyh.ttc"
     if not os.path.exists(font_path):
         font_path = r"C:\Windows\Fonts\simsun.ttc"
-
-    font_huge = ImageFont.truetype(font_path, 42)
-    font_large = ImageFont.truetype(font_path, 28)
-    font_mid = ImageFont.truetype(font_path, 20)
-    font_small = ImageFont.truetype(font_path, 15)
+    if os.path.exists(font_path):
+        font_huge = ImageFont.truetype(font_path, 42)
+        font_large = ImageFont.truetype(font_path, 28)
+        font_mid = ImageFont.truetype(font_path, 20)
+        font_small = ImageFont.truetype(font_path, 15)
+    else:
+        font_huge = ImageFont.load_default()
+        font_large = ImageFont.load_default()
+        font_mid = ImageFont.load_default()
+        font_small = ImageFont.load_default()
 
     y_horizon = 1024  # 地平线 y 坐标 (高度角 0°)
 

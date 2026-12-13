@@ -12,6 +12,7 @@ every function.
 
 | Subsystem | Reference |
 | --- | --- |
+| 原生 Windows 桌面应用子系统 (Native Desktop App) | [`desktop-app.md`](desktop-app.md) |
 | 三维浑天天球仪与天象解算引擎 (3D Celestial Sphere & Ephemeris Solver) | [`celestial-sphere.md`](celestial-sphere.md) |
 | 太乙九宫与周天 360° 矩阵引擎 (Taiyi 81-Palace & Zhoutian 360° Matrix) | [`taiyi-jiugong.md`](taiyi-jiugong.md) |
 | 数理推演流水线与五大/七数定律 (Math Pipeline & Laws) | [`math-pipeline.md`](math-pipeline.md) |

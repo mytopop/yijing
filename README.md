@@ -51,18 +51,31 @@
 
 ## 三、快速开始
 
-### 运行方式（免安装 · 双击秒开）
+### 方式一：直接下载绿色便携 Windows 桌面版 `.exe`（推荐 · 开箱即用）
 
-本项目无需任何开发环境与服务端环境：
+1. 前往本仓库右侧 [GitHub Releases](https://github.com/mytopop/yijing/releases) 下载最新版本中的 `YijingMathematics.exe`。
+2. 将 `YijingMathematics.exe` 放入桌面或任意文件夹（支持中文与空格路径），**直接双击即可运行**（无需安装向导、无黑框终端）。
+3. 您的观测经纬度、日读/夜观主题与推演历史记录自动保存在与 `.exe` 同级的 `data/` 文件夹中，整包拷贝即可迁移。
 
-1. 克隆或下载本仓库至本地电脑：
-   ```bash
-   git clone https://github.com/mytopop/yijing.git
-   ```
+### 方式二：从源码以 `uv` 启动原生桌面端（面向开发者）
 
-2. 打开项目根目录，直接双击 `index.html` 网页文件。
+```bash
+git clone https://github.com/mytopop/yijing.git
+cd yijing
+uv venv .venv --python 3.12
+uv pip install --python .venv/Scripts/python.exe --index-url https://mirrors.cernet.edu.cn/pypi/web/simple "PySide6-Essentials>=6.7,<6.10" PyOpenGL borax Pillow pyinstaller
+.venv/Scripts/python.exe app/main.py
+```
 
-3. 即刻在任意现代浏览器（Chrome、Edge、Safari、Firefox 等）中秒开体验全部 11 大系统解构馆。
+如需在本机自行编译打包单文件 `.exe`（产物输出至 `dist/YijingMathematics.exe`）：
+
+```bash
+.venv/Scripts/python.exe tools/build_exe.py
+```
+
+### 方式三：既有网页参考原型（对照验证用）
+
+1. 在项目根目录直接双击 `index.html` 即可在浏览器中查看原 Web 对照版 11 个展示页面。
 
 ---
 
