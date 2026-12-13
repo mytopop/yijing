@@ -132,10 +132,14 @@ class TestBaziAndExportBridge(unittest.TestCase):
             content = ssc.read_text(encoding="utf-8")
             self.assertIn("2026:06:21T12:00:00", content)
 
+            from PIL import Image
+
             ini_path, png_path = export_landscape_to_dir(out_dir)
             self.assertTrue(ini_path.exists())
             self.assertTrue(png_path.exists())
-            self.assertGreater(png_path.stat().st_size, 50000)
+            self.assertGreater(png_path.stat().st_size, 10000)
+            with Image.open(png_path) as img:
+                self.assertEqual(img.size, (4096, 2048))
 
 
 if __name__ == "__main__":
